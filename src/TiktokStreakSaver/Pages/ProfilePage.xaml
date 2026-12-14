@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:TiktokStreakSaver.Views"
+             x:Class="TiktokStreakSaver.Pages.ProfilePage"
+             Title="Profil"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="20">
+
+                <!-- ─── Header ─── -->
+                <Label Text="Ayarlar" Style="{StaticResource PageTitleLabel}" Margin="0,10,0,0"/>
+
+                <!-- ─── Account Section ─── -->
+                <Border Style="{StaticResource SectionCard}">
+                    <Grid ColumnDefinitions="Auto, *" ColumnSpacing="20">
+                        <Border Grid.Column="0"
+                                WidthRequest="64" HeightRequest="64"
+                                StrokeThickness="2"
+                                Stroke="{StaticResource Primary}"
+                                StrokeShape="RoundRectangle 32"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySubtle}, Dark={StaticResource Gray800}}">
+                            <Grid>
+                                <Image x:Name="ProfileAvatarImage"
+                                       Aspect="AspectFill"
+                                       WidthRequest="64" HeightRequest="64"/>
+                                <Label x:Name="ProfileAvatarPlaceholder"
+                                       Text="S" FontSize="24" FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}"
+                                       HorizontalOptions="Center" VerticalOptions="Center"
+                                       IsVisible="False"/>
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                            <Label x:Name="ProfileNameLabel" Text="Misafir" Style="{StaticResource SectionLabel}"/>
+                            <Label x:Name="ProfileHandleLabel" Text="@tiktok_kullanici" Style="{StaticResource DataLabel}"/>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!-- ─── Appearance ─── -->
+                <Border Style="{StaticResource SectionCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Görünüm" Style="{StaticResource SectionLabel}"/>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Koyu Mod" Style="{StaticResource ControlTitleLabel}"/>
+                                <Label Text="Gözlerini yormayacak şık karanlık tema" Style="{StaticResource ControlSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    x:Name="DarkModeSwitch"
+                                    Toggled="OnDarkModeToggled"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ─── Scheduling ─── -->
+                <Border Style="{StaticResource SectionCard}">
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="Otomasyon Programı" Style="{StaticResource SectionLabel}"/>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Otomatik Streak Koruması" Style="{StaticResource ControlTitleLabel}"/>
+                                <Label Text="Serilerini senin yerine her gün biz koruyalım" Style="{StaticResource ControlSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    x:Name="SchedulingSwitch"
+                                    Toggled="OnSchedulingToggled"/>
+                        </Grid>
+
+                        <BoxView HeightRequest="1" BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray800}}"/>
+
+                        <VerticalStackLayout Spacing="12" x:Name="ScheduleConfigPanel">
+                            <Label Text="Çalışma Sıklığı" Style="{StaticResource ControlTitleLabel}"/>
+
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                                <Border Grid.Column="0"
+                                        Padding="12,8"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
+                                        x:Name="IntervalModeBorder">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Aralıklı" HorizontalTextAlignment="Center" FontSize="13" FontAttributes="Bold"/>
+                                        <Label Text="X Saatte Bir" HorizontalTextAlignment="Center" FontSize="11" Opacity="0.7"/>
+                                    </VerticalStackLayout>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnIntervalModeSelected"/>
+                                    </Border.GestureRecognizers>
+                                </Border>
+
+                                <Border Grid.Column="1"
+                                        Padding="12,8"
+                                        StrokeThickness="1"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}"
+                                        x:Name="FixedTimeModeBorder">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Sabit Zaman" HorizontalTextAlignment="Center" FontSize="13" FontAttributes="Bold"/>
+                                        <Label Text="Her Gün Aynı Saat" HorizontalTextAlignment="Center" FontSize="11" Opacity="0.7"/>
+                                    </VerticalStackLayout>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnFixedTimeModeSelected"/>
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </Grid>
+
+                            <VerticalStackLayout Spacing="8" x:Name="IntervalSettingsPanel">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Text="Tekrarlama Aralığı (Saat)" VerticalOptions="Center"/>
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="12">
+                                        <Button Text="-" Clicked="OnDecreaseIntervalClicked" Padding="0" WidthRequest="32" HeightRequest="32" CornerRadius="16"/>
+                                        <Label x:Name="IntervalLabel" Text="23" VerticalOptions="Center" WidthRequest="20" HorizontalTextAlignment="Center"/>
+                                        <Button Text="+" Clicked="OnIncreaseIntervalClicked" Padding="0" WidthRequest="32" HeightRequest="32" CornerRadius="16"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="8" x:Name="FixedTimeSettingsPanel">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Text="Çalışma Saati" VerticalOptions="Center"/>
+                                    <TimePicker x:Name="ScheduleTimePicker" Format="HH:mm" PropertyChanged="OnFixedTimeChanged"/>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ─── Advanced ─── -->
+                <Border Style="{StaticResource SectionCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Gelişmiş" Style="{StaticResource SectionLabel}"/>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Mesajları Rastgeleleştir" Style="{StaticResource ControlTitleLabel}"/>
+                                <Label Text="Patern algılanmasını önlemek için 50 farklı mesaj" Style="{StaticResource ControlSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    x:Name="RandomizeMessagesSwitch"
+                                    Toggled="OnRandomizeMessagesToggled"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Ulaşılamayanları Atla" Style="{StaticResource ControlTitleLabel}"/>
+                                <Label Text="Hata veren arkadaşları otomatik devre dışı bırak" Style="{StaticResource ControlSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    x:Name="SkipUnreachableSwitch"
+                                    Toggled="OnSkipUnreachableToggled"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Düşük Pilde Başlat" Style="{StaticResource ControlTitleLabel}"/>
+                                <Label Text="Pil %15 altına düştüğünde bugünkü streak'i hemen at" Style="{StaticResource ControlSubLabel}"/>
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    x:Name="SendOnBatteryLowSwitch"
+                                    Toggled="OnSendOnBatteryLowToggled"/>
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ─── About Section ─── -->
+                <Border Style="{StaticResource SectionCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Uygulama Hakkında" Style="{StaticResource SectionLabel}"/>
+                        <Grid ColumnDefinitions="*, Auto">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="Streak Saver" Style="{StaticResource ControlTitleLabel}"/>
+                                <Label x:Name="VersionLabel" Text="Versiyon 1.0.0" Style="{StaticResource ControlSubLabel}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnVersionLabelTapped" NumberOfTapsRequired="1"/>
+                                    </Label.GestureRecognizers>
+                                </Label>
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Detaylar"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{StaticResource Primary}"
+                                    Clicked="OnAboutClicked"/>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Geliştirici" Style="{StaticResource ControlTitleLabel}"/>
+                            <Label Text="Sosyal hesapları görüntüle" Style="{StaticResource ControlSubLabel}"/>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="Aç"
+                                BackgroundColor="Transparent"
+                                TextColor="{StaticResource Primary}"
+                                Clicked="OnDeveloperPageClicked"/>
+                    </Grid>
+                </Border>
+
+                <!-- ─── Data ─── -->
+                <Border Style="{StaticResource SectionCard}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Veriler" Style="{StaticResource SectionLabel}"/>
+                        <Button Text="Oturumu Kapat / Oturumu Temizle"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray800}}"
+                                TextColor="{AppThemeBinding Light={StaticResource DeleteColor}, Dark={StaticResource DeleteColor}}"
+                                CornerRadius="14"
+                                HeightRequest="44"
+                                Clicked="OnLogoutClicked"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ─── Love Footer ─── -->
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center" Margin="0,20,0,40" Opacity="0.9">
+                    <Label Text="Streak Saver" FontSize="20" HorizontalTextAlignment="Center" TextColor="{StaticResource Primary}" FontAttributes="Bold"/>
+                    <Label Text="Streak'lerinizi düzenli takip edin" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="100" BackgroundColor="Transparent"/>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <views:FloatingNavBar CurrentTab="Profile" VerticalOptions="End"/>
+    </Grid>
+</ContentPage>
