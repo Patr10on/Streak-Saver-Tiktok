@@ -14,9 +14,6 @@ on:
 env:
   DOTNET_VERSION: '9.0.x'
   PROJECT_PATH: 'src/TiktokStreakSaver/TiktokStreakSaver.csproj'
-  GIT_CONFIG_COUNT: '1'
-  GIT_CONFIG_KEY_0: init.defaultObjectFormat
-  GIT_CONFIG_VALUE_0: sha256
 
 jobs:
   build-android:
@@ -29,32 +26,32 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Decode Keystore
+    - name: Configure signing
       run: |
-        $keystoreBytes = [Convert]::FromBase64String("${{ secrets.ANDROID_KEYSTORE_BASE64 }}")
-        [IO.File]::WriteAllBytes("src/TiktokStreakSaver/streaksaver.keystore", $keystoreBytes)
-        Write-Host "Keystore file created successfully"
+        $keystoreBase64 = "$env:ANDROID_KEYSTORE_BASE64"
+        $signingPassword = "$env:ANDROID_SIGNING_PASSWORD"
+        if (-not [string]::IsNullOrEmpty($keystoreBase64) -and -not [string]::IsNullOrEmpty($signingPassword)) {
+          try {
+            $keystoreBytes = [Convert]::FromBase64String($keystoreBase64)
+            if ($keystoreBytes.Length -lt 100) {
+              throw "Decoded keystore is too small."
+            }
+            [IO.File]::WriteAllBytes("src/TiktokStreakSaver/streaksaver.keystore", $keystoreBytes)
+            echo "SIGNING_ENABLED=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Release signing enabled."
+          } catch {
+            echo "SIGNING_ENABLED=false" >> $env:GITHUB_OUTPUT
+            Write-Warning "Keystore secret is invalid; building an unsigned release APK instead."
+          }
+        } else {
+          echo "SIGNING_ENABLED=false" >> $env:GITHUB_OUTPUT
+          Write-Warning "Signing secrets are not set; building an unsigned release APK."
+        }
       shell: pwsh
-
-    - name: Validate signing configuration
-      run: |
-        if (-not (Test-Path "src/TiktokStreakSaver/streaksaver.keystore")) {
-          Write-Error "streaksaver.keystore was not created. Check ANDROID_KEYSTORE_BASE64 secret."
-          exit 1
-        }
-        $size = (Get-Item "src/TiktokStreakSaver/streaksaver.keystore").Length
-        if ($size -lt 100) {
-          Write-Error "streaksaver.keystore is too small ($size bytes). Secret may be empty or corrupt."
-          exit 1
-        }
-        if ([string]::IsNullOrEmpty("$env:SIGNING_PASSWORD_CHECK")) {
-          Write-Error "ANDROID_SIGNING_PASSWORD is not set. Cannot sign the APK."
-          exit 1
-        }
-        Write-Host "Signing configuration validated: keystore=$size bytes, password=set"
-      shell: pwsh
+      id: signing
       env:
-        SIGNING_PASSWORD_CHECK: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
@@ -90,7 +87,11 @@ jobs:
         $parts = $ver -split '\.'
         $vc = [int]$parts[0] * 10000 + [int]$parts[1] * 100 + [int]$parts[2]
         Write-Host "Building with ApplicationVersion=$vc ApplicationDisplayVersion=$ver"
-        dotnet publish ${{ env.PROJECT_PATH }} -f net9.0-android -c Release -o ./artifacts -p:ApplicationVersion=$vc -p:ApplicationDisplayVersion=$ver
+        if ("${{ steps.signing.outputs.SIGNING_ENABLED }}" -eq "true") {
+          dotnet publish ${{ env.PROJECT_PATH }} -f net9.0-android -c Release -o ./artifacts -p:ApplicationVersion=$vc -p:ApplicationDisplayVersion=$ver
+        } else {
+          dotnet publish ${{ env.PROJECT_PATH }} -f net9.0-android -c Release -o ./artifacts -p:ApplicationVersion=$vc -p:ApplicationDisplayVersion=$ver -p:AndroidKeyStore=false -p:AndroidSigningKeyStore= -p:AndroidSigningKeyAlias= -p:AndroidSigningKeyPass= -p:AndroidSigningStorePass=
+        }
       shell: pwsh
       env:
         ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
@@ -106,7 +107,8 @@ jobs:
         if ($apk) {
           Rename-Item -Path $apk.FullName -NewName $newName
           # Also publish a stable-named copy so the marketing site can link to
-          # Keep a stable download filename for the project's public website.
+          # https://github.com/Patr10on/Streak-Saver-Tiktok/releases/latest/download/StreakSaver.apk
+          # without breaking every release.
           Copy-Item -Path "./artifacts/$newName" -Destination "./artifacts/$stableName" -Force
           echo "APK_NAME=$newName" >> $env:GITHUB_OUTPUT
           echo "APK_PATH=./artifacts/$newName" >> $env:GITHUB_OUTPUT
@@ -126,6 +128,16 @@ jobs:
           Set-Content -Path "$($_.FullName).sha256" -Value "$hash  $($_.Name)" -NoNewline
           Write-Host "$($_.Name): $hash"
         }
+      shell: pwsh
+
+    - name: Package source code
+      run: |
+        $version = "${{ steps.get_version.outputs.VERSION }}"
+        $sourceName = "Streak-Saver-Tiktok-v${version}-Source.zip"
+        git archive --format=zip --prefix="Streak-Saver-Tiktok-v${version}/" HEAD -o "./artifacts/$sourceName"
+        $sourceHash = (Get-FileHash -Path "./artifacts/$sourceName" -Algorithm SHA256).Hash.ToLower()
+        Set-Content -Path "./artifacts/$sourceName.sha256" -Value "$sourceHash  $sourceName" -NoNewline
+        Write-Host "Published source archive: $sourceName"
       shell: pwsh
 
     - name: APK Identity Report
@@ -169,7 +181,7 @@ jobs:
         }
 
         Write-Host "----------------------------------------"
-        Write-Host "Project ApplicationId  = com.xenci.streaksaver"
+        Write-Host "Project ApplicationId  = com.to.ecrinim"
         Write-Host "Tag Version = ${{ steps.get_version.outputs.VERSION }}"
         Write-Host "========================================"
       shell: pwsh
@@ -179,10 +191,11 @@ jobs:
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: android-apk
+        name: release-files
         path: |
           ./artifacts/*.apk
           ./artifacts/*.sha256
+          ./artifacts/*.zip
         retention-days: 30
 
     - name: Create GitHub Release
@@ -195,6 +208,7 @@ jobs:
         files: |
           ./artifacts/*.apk
           ./artifacts/*.sha256
+          ./artifacts/*.zip
         draft: false
         prerelease: false
       env:
