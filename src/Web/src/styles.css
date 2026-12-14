@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode controlled by a `dark` class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Purple + pink brand palette for a softer premium look. */
+  --color-brand-50: #faf5ff;
+  --color-brand-100: #f3e8ff;
+  --color-brand-200: #e9d5ff;
+  --color-brand-300: #f9a8d4;
+  --color-brand-400: #d946ef;
+  --color-brand-500: #c084fc;
+  --color-brand-600: #a855f7;
+  --color-brand-700: #9333ea;
+  --color-brand-800: #7e22ce;
+  --color-brand-900: #581c87;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background: linear-gradient(180deg, #fff7fb 0%, #fdf2ff 100%);
+}
+
+body {
+  background: linear-gradient(180deg, #fff7fb 0%, #fdf2ff 100%);
+}
+
+/* Trim the WebKit scrollbar on horizontal rails for a cleaner look. */
+.scroll-rail {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-500) transparent;
+}
+.scroll-rail::-webkit-scrollbar {
+  height: 8px;
+}
+.scroll-rail::-webkit-scrollbar-thumb {
+  background-color: var(--color-brand-500);
+  border-radius: 9999px;
+}

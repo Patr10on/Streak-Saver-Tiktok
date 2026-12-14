@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TiktokStreakSaver.Pages.DeveloperPage"
+             Title="Geliştirici"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource OffBlack}}">
+
+    <Grid RowDefinitions="Auto, *">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *" ColumnSpacing="12" Padding="20,40,20,16">
+            <Button Text="Geri"
+                    Padding="12,0"
+                    HeightRequest="40"
+                    Clicked="OnBackClicked"/>
+            <Label Grid.Column="1"
+                   Text="Geliştirici"
+                   Style="{StaticResource PageTitleLabel}"
+                   VerticalOptions="Center"/>
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,0,20,32" Spacing="16">
+                <Label Text="Hesaplar"
+                       Style="{StaticResource SectionLabel}"/>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="TikTok" Style="{StaticResource ControlTitleLabel}"/>
+                            <Label Text="__byrm" Style="{StaticResource ControlSubLabel}"/>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="Profili Aç"
+                                CommandParameter="https://www.tiktok.com/@__byrm"
+                                Clicked="OnAccountClicked"/>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="Instagram" Style="{StaticResource ControlTitleLabel}"/>
+                            <Label Text="sgepv" Style="{StaticResource ControlSubLabel}"/>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="Profili Aç"
+                                CommandParameter="https://www.instagram.com/sgepv/"
+                                Clicked="OnAccountClicked"/>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SectionCard}">
+                    <Grid ColumnDefinitions="*, Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                            <Label Text="GitHub" Style="{StaticResource ControlTitleLabel}"/>
+                            <Label Text="patr10on" Style="{StaticResource ControlSubLabel}"/>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Text="Profili Aç"
+                                CommandParameter="https://github.com/Patr10on"
+                                Clicked="OnAccountClicked"/>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

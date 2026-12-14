@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:TiktokStreakSaver.Views"
+             xmlns:models="clr-namespace:TiktokStreakSaver.Models"
+             x:Class="TiktokStreakSaver.Pages.FriendsPage"
+             Title="Arkadaşlar"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False">
+
+    <Grid>
+        <Grid RowDefinitions="Auto, *">
+            <!-- ─── Header ─── -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Padding="20,40,20,10">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Seri Dostları" Style="{StaticResource PageTitleLabel}"/>
+                    <Label x:Name="FriendsCountLabel" Text="-- aktif koruyucu" Style="{StaticResource DataLabel}"/>
+                </VerticalStackLayout>
+
+                <HorizontalStackLayout Grid.Column="1" Spacing="8">
+                    <Button Text="Yedek"
+                            FontSize="12"
+                            Padding="10,0"
+                            HeightRequest="40"
+                            CornerRadius="20"
+                            Clicked="OnFriendsBackupClicked"/>
+                    <Button Text="Yeni Ekle"
+                            FontSize="13"
+                            Padding="15,0"
+                            HeightRequest="40"
+                            CornerRadius="20"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            Clicked="OnAddFriendClicked"/>
+                </HorizontalStackLayout>
+            </Grid>
+
+            <!-- ─── List ─── -->
+            <RefreshView Grid.Row="1" x:Name="MainRefreshView" Refreshing="OnRefreshing">
+                <CollectionView x:Name="FriendsCollectionView" SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="15"/>
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.Header>
+                        <BoxView HeightRequest="10" BackgroundColor="Transparent"/>
+                    </CollectionView.Header>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:FriendConfig">
+                            <Grid Padding="20,0">
+                                <Border BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardBackgroundDark}}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 20"
+                                        Padding="12">
+                                    <Border.Shadow>
+                                        <Shadow Brush="{AppThemeBinding Light=#14000000, Dark=#00000000}" Offset="0,4" Radius="12" Opacity="1"/>
+                                    </Border.Shadow>
+
+                                    <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="12">
+                                        <!-- Profile Image -->
+                                        <Border Grid.Column="0"
+                                                WidthRequest="56" HeightRequest="56"
+                                                StrokeThickness="2"
+                                                Stroke="{StaticResource Primary}"
+                                                StrokeShape="RoundRectangle 28">
+                                            <Image Source="{Binding AvatarSource}"
+                                                   Aspect="AspectFill"
+                                                   WidthRequest="56" HeightRequest="56"/>
+                                        </Border>
+
+                                        <!-- Info -->
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding DisplayName}"
+                                                   FontFamily="InterSemiBold"
+                                                   FontSize="16"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark=White}"/>
+                                            <Label Text="{Binding UsernameDisplay}"
+                                                   Style="{StaticResource DataLabel}"
+                                                   FontSize="12"/>
+                                            <Label IsVisible="{Binding CustomMessage, Converter={StaticResource StringNotNullOrEmptyConverter}}"
+                                                   Text="{Binding CustomMessage}"
+                                                   FontSize="11"
+                                                   TextColor="{StaticResource Primary}"
+                                                   FontAttributes="Italic"
+                                                   LineBreakMode="TailTruncation"/>
+                                        </VerticalStackLayout>
+
+                                        <!-- Actions -->
+                                        <HorizontalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="10">
+                                            <Button Text="Düzenle"
+                                                    FontSize="11"
+                                                    Padding="0"
+                                                    HeightRequest="36"
+                                                    BackgroundColor="Transparent"
+                                                    TextColor="{StaticResource Primary}"
+                                                    Clicked="OnEditFriendClicked"/>
+                                            <Button Text="Sil"
+                                                    FontSize="11"
+                                                    Padding="0"
+                                                    HeightRequest="36"
+                                                    BackgroundColor="Transparent"
+                                                    TextColor="{StaticResource DeleteColor}"
+                                                    Clicked="OnDeleteFriendClicked"/>
+                                            <Switch IsToggled="{Binding IsEnabled}"
+                                                    Scale="0.8"
+                                                    Toggled="OnFriendEnabledToggled"/>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="120" BackgroundColor="Transparent"/>
+                    </CollectionView.Footer>
+
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="40" Spacing="20" VerticalOptions="Center" HorizontalOptions="Center" Margin="0,100,0,0">
+                            <Label Text="Henüz arkadaş eklemediniz."
+                                   HorizontalTextAlignment="Center"
+                                   Style="{StaticResource SectionLabel}"/>
+                            <Button Text="İlk Arkadaşını Ekle"
+                                    Clicked="OnAddFriendClicked"
+                                    CornerRadius="14"
+                                    HeightRequest="48"
+                                    BackgroundColor="{StaticResource Primary}"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- ═══ Floating Nav Bar ═══ -->
+            <views:FloatingNavBar Grid.Row="1" CurrentTab="Friends" VerticalOptions="End"/>
+        </Grid>
+    </Grid>
+</ContentPage>

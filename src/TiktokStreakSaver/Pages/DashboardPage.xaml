@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:TiktokStreakSaver.Views"
+             x:Class="TiktokStreakSaver.Pages.DashboardPage"
+             Title="Kontrol Paneli"
+             Shell.NavBarIsVisible="False"
+             Shell.TabBarIsVisible="False"
+             NavigationPage.HasNavigationBar="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource OffBlack}}">
+
+    <Grid>
+        <RefreshView x:Name="MainRefreshView" Refreshing="OnRefreshing">
+            <ScrollView>
+            <VerticalStackLayout Padding="24" Spacing="20">
+
+                <!-- ─── Header ─── -->
+                <Grid ColumnDefinitions="*, Auto" Margin="0,10,0,10">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label x:Name="GreetingLabel"
+                               Text="Hoş geldiniz"
+                               Style="{StaticResource PageTitleLabel}"
+                               FontSize="24"
+                               HorizontalOptions="Start"/>
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="Streak Saver"
+                                   FontFamily="InterSemiBold"
+                                   FontSize="18"
+                                   TextColor="{StaticResource Primary}"/>
+                            <Border x:Name="TipsBadge"
+                                    StrokeThickness="1"
+                                    Stroke="{StaticResource Primary}"
+                                    StrokeShape="RoundRectangle 10"
+                                    BackgroundColor="Transparent"
+                                    Padding="6,2"
+                                    VerticalOptions="Center">
+                                <Label Text="İpuçları" FontSize="11" TextColor="{StaticResource Primary}" FontAttributes="Bold"/>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnTipsBadgeTapped"/>
+                                </Border.GestureRecognizers>
+                            </Border>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Grid Grid.Column="1" WidthRequest="50" HeightRequest="50" VerticalOptions="Center">
+                        <Border x:Name="ProfileAvatarBorder"
+                                WidthRequest="50" HeightRequest="50"
+                                StrokeThickness="2"
+                                Stroke="{StaticResource Primary}"
+                                StrokeShape="RoundRectangle 25"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource PrimarySubtle}, Dark={StaticResource Gray800}}"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Image x:Name="ProfileAvatarImage"
+                                   IsVisible="False"
+                                   Aspect="AspectFill"
+                                   WidthRequest="50" HeightRequest="50"/>
+                        </Border>
+                        <Label x:Name="ProfileAvatarPlaceholder"
+                               Text="S" FontSize="20" FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               IsVisible="False"/>
+                    </Grid>
+                </Grid>
+
+                <!-- ═══ Interactive Cards ═══ -->
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- ─── Run Summary ─── -->
+                    <Border StrokeThickness="0"
+                            StrokeShape="RoundRectangle 24"
+                            BackgroundColor="{AppThemeBinding Light=White, Dark=#1E293B}"
+                            Padding="20"
+                            Shadow="{Shadow Brush={StaticResource Primary}, Offset='0,4', Radius=15, Opacity=0.1}">
+                        <Grid>
+                            <Grid ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Start">
+                                    <Label x:Name="RunSummaryLabel"
+                                           Text="Tamamlanan çalışma"
+                                           FontSize="14"
+                                           FontFamily="InterMedium"
+                                           TextColor="{StaticResource Gray400}"
+                                           HorizontalTextAlignment="Start"/>
+                                    <Label x:Name="TotalRunsLabel"
+                                           Text="0"
+                                           FontSize="20"
+                                           FontFamily="InterBold"
+                                           TextColor="{StaticResource Primary}"
+                                           HorizontalTextAlignment="Start"/>
+                                </VerticalStackLayout>
+
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Daily Progress -->
+                    <Border Style="{StaticResource SectionCard}">
+                        <Grid>
+                            <VerticalStackLayout Spacing="16">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <Label Text="Bugünkü Durum" Style="{StaticResource SectionLabel}"/>
+                                    <Label x:Name="OverviewProgressLabel"
+                                           Text="0/--"
+                                           FontFamily="InterSemiBold" FontSize="14"
+                                           TextColor="{StaticResource Primary}"/>
+                                </Grid>
+
+                                <GraphicsView x:Name="OverviewProgressGraphicsView"
+                                              HeightRequest="12"
+                                              HorizontalOptions="Fill" />
+
+                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                        <Label Text="Giden" Style="{StaticResource DataLabel}"/>
+                                        <Label x:Name="OverviewSentLabel" Text="0" Style="{StaticResource ValueLabel}"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" HorizontalOptions="Center">
+                                        <Label Text="Başarı" Style="{StaticResource DataLabel}"/>
+                                        <Label x:Name="OverviewSuccessLabel" Text="--" Style="{StaticResource ValueLabel}"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" Spacing="2" HorizontalOptions="Center">
+                                        <Label Text="Kalan" Style="{StaticResource DataLabel}"/>
+                                        <Label x:Name="OverviewRemainingLabel" Text="--" Style="{StaticResource ValueLabel}"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- Message Settings -->
+                    <Border Style="{StaticResource SectionCard}">
+                        <Grid>
+                            <VerticalStackLayout Spacing="12">
+                                <Label Text="Streak Mesajı" Style="{StaticResource SectionLabel}"/>
+                                <Border StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 16"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray100}, Dark={StaticResource Gray900}}">
+                                    <Editor x:Name="MessageEditor"
+                                            Placeholder="Her arkadaşa gidecek mesaj..."
+                                            HeightRequest="80"
+                                            Margin="12,8"
+                                            BackgroundColor="Transparent"
+                                            TextChanged="OnMessageChanged"
+                                            Unfocused="OnMessageUnfocused"
+                                            Completed="OnMessageCompleted"/>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="120" BackgroundColor="Transparent"/>
+
+            </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- ═══ Control Dock ═══ -->
+        <Border x:Name="ControlDockBorder"
+                VerticalOptions="End"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 28"
+                Padding="20,15"
+                Margin="24,0,24,100"
+                BackgroundColor="{AppThemeBinding Light=#F9FFFFFF, Dark=#F924152E}">
+            <Border.Shadow>
+                <Shadow Brush="{AppThemeBinding Light=#14000000, Dark=#00000000}" Offset="0,4" Radius="20" Opacity="1"/>
+            </Border.Shadow>
+
+            <VerticalStackLayout Spacing="12">
+                <Grid x:Name="RunButtonsContainer">
+                    <Button x:Name="MasterRunButton"
+                            Text="Serileri Başlat"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontFamily="InterSemiBold"
+                            FontSize="16"
+                            CornerRadius="18"
+                            HeightRequest="56"
+                            Clicked="OnMasterRunClicked"/>
+                </Grid>
+
+                <Button x:Name="StopServiceButton"
+                        Text="İşlemeyi Durdur"
+                        IsVisible="False"
+                        BackgroundColor="{StaticResource DeleteColor}"
+                        TextColor="White"
+                        FontFamily="InterSemiBold"
+                        CornerRadius="18"
+                        HeightRequest="56"
+                        Clicked="OnStopServiceClicked"/>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- ═══ Floating Nav Bar ═══ -->
+        <views:FloatingNavBar CurrentTab="Dashboard" VerticalOptions="End"/>
+    </Grid>
+</ContentPage>
